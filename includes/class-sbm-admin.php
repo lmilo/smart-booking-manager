@@ -211,7 +211,7 @@ class SBM_Admin {
         echo '<form method="post" class="sbm-settings-form">'; wp_nonce_field( 'sbm_save_settings', 'sbm_nonce' );
         echo '<div class="sbm-panel"><h2>' . esc_html__( 'Negocio y apariencia', 'smart-booking-manager' ) . '</h2><div class="sbm-form-grid">';
         self::input( 'business_name', __( 'Nombre del negocio', 'smart-booking-manager' ), $s['business_name'] );
-        self::input( 'admin_email', __( 'Correo que recibe reservas', 'smart-booking-manager' ), $s['admin_email'], 'email' );
+        self::input( 'admin_email', __( 'Correos que reciben las reservas', 'smart-booking-manager' ), $s['admin_email'], 'text', __( 'Uno o varios, separados por comas. Cada uno recibe su propio mensaje.', 'smart-booking-manager' ) );
         self::input( 'timezone', __( 'Zona horaria', 'smart-booking-manager' ), $s['timezone'] );
         self::input( 'currency', __( 'Moneda', 'smart-booking-manager' ), $s['currency'] );
         self::select( 'currency_position', __( 'Posición de la moneda', 'smart-booking-manager' ), $s['currency_position'], array( 'before' => __( 'Antes del valor', 'smart-booking-manager' ), 'after' => __( 'Después del valor', 'smart-booking-manager' ) ) );
@@ -262,7 +262,7 @@ class SBM_Admin {
         if ( empty($_POST['sbm_save_settings']) ) return;
         if(!current_user_can('sbm_manage_settings')||!isset($_POST['sbm_nonce'])||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sbm_nonce'])),'sbm_save_settings'))return;
         $text=array('business_name','timezone','currency','currency_position','booking_status','sender_name','whatsapp_mode','whatsapp_number','wa_phone_number_id','wa_template_name','wa_template_language','wa_graph_version','wa_template_params');
-        $emails=array('admin_email','sender_email','reply_to_email'); $urls=array('webhook_url'); $numbers=array('min_notice_hours','max_days_ahead','slot_interval','cancel_limit_hours','reschedule_limit_hours','rate_limit_per_hour');
+        $emails=array('sender_email','reply_to_email'); $urls=array('webhook_url'); $numbers=array('min_notice_hours','max_days_ahead','slot_interval','cancel_limit_hours','reschedule_limit_hours','rate_limit_per_hour');
         $values=array(); foreach($text as $k)$values[$k]=sanitize_text_field(wp_unslash($_POST[$k]??'')); foreach($emails as $k)$values[$k]=sanitize_email(wp_unslash($_POST[$k]??'')); foreach($urls as $k)$values[$k]=esc_url_raw(wp_unslash($_POST[$k]??'')); foreach($numbers as $k)$values[$k]=absint($_POST[$k]??0);
         $values['primary_color']=sanitize_hex_color($_POST['primary_color']??'')?:'#2563eb'; $values['secondary_color']=sanitize_hex_color($_POST['secondary_color']??'')?:'#0f172a';
         foreach(array('email_enabled','sender_force_site_domain','reminder_24h','reminder_2h','delete_data_uninstall') as $k)$values[$k]=isset($_POST[$k])?1:0;
@@ -272,7 +272,15 @@ class SBM_Admin {
         try { new DateTimeZone( $values['timezone'] ); } catch ( Exception $e ) { $values['timezone']=SBM_Utils::settings()['timezone']; }
         $values['wa_graph_version']=preg_match('/^v\d+\.\d+$/',$values['wa_graph_version'])?$values['wa_graph_version']:'v26.0';
         $values['rate_limit_per_hour']=max(5,absint($values['rate_limit_per_hour']));
+
+        // Una dirección mal escrita se descartaría en silencio, así que se avisa.
+        $admin_tokens=array_filter(array_map('trim',(array)preg_split('/[\s,;]+/',(string)wp_unslash($_POST['admin_email']??''))));
+        $values['admin_email']=implode(', ',SBM_Utils::email_list(implode(',',$admin_tokens)));
+        $discarded=array_values(array_filter($admin_tokens,function($token){return !is_email(sanitize_email($token));}));
+
         SBM_Utils::update_settings($values); echo '<div class="notice notice-success is-dismissible"><p>'.esc_html__('Configuración guardada.','smart-booking-manager').'</p></div>';
+        if($discarded)echo'<div class="notice notice-warning is-dismissible"><p><strong>'.esc_html__('Se descartaron direcciones no válidas:','smart-booking-manager').'</strong> '.esc_html(implode(', ',$discarded)).'</p></div>';
+        if(!$values['admin_email'])echo'<div class="notice notice-error is-dismissible"><p>'.esc_html__('No queda ningún correo válido para recibir las reservas. Nadie recibirá el aviso de reserva nueva.','smart-booking-manager').'</p></div>';
     }
 
     public static function tools() {

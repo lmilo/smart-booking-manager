@@ -62,6 +62,16 @@ Los cambios anteriores cubren la parte del problema que depende del plugin. La e
 
 El diagnóstico de Herramientas indica cuáles de estos puntos faltan.
 
+## Varios destinatarios para el aviso de reserva
+
+El campo **Correos que reciben las reservas** acepta ahora una lista separada por comas. También se admiten punto y coma o espacios, porque las direcciones se suelen pegar desde otro sitio. Las repetidas se descartan.
+
+Cada destinatario recibe **su propio mensaje**, no una copia con todas las direcciones visibles. Así un fallo en una dirección no impide la entrega a las demás, y **Registros** guarda una línea por destinatario con su resultado.
+
+Como `Reply-To` debe ser una única dirección, se usa la del campo **Correo para respuestas**; si está vacío, la primera de la lista.
+
+Al guardar, las direcciones mal escritas se descartan con un aviso que las nombra, en lugar de desaparecer en silencio. Si no queda ninguna válida se muestra un error, porque en ese caso nadie recibiría el aviso de reserva nueva. El diagnóstico de Herramientas incluye la misma comprobación.
+
 ## Sedes y profesionales que aplican a cada servicio
 
 Las cajas **Sedes permitidas** y **Profesionales permitidos** funcionan con una regla implícita: sin selección se permiten todos los elementos activos. El efecto secundario es que, al crear una sede nueva, esta desaparece en silencio de todos los servicios que ya tenían una selección concreta, sin ningún aviso.

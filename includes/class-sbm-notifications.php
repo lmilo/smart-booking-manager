@@ -68,10 +68,14 @@ class SBM_Notifications {
             SBM_Utils::log( $booking->id, 'email', $event, 'skipped', $subject, 'Correo del cliente no válido: ' . $booking->customer_email );
         }
 
-        if ( 'created' === $event && is_email( $s['admin_email'] ) ) {
-            $admin_subject = SBM_Utils::render_template( $s['email_admin_subject'], $booking );
-            $admin_body = SBM_Utils::render_template( $s['email_admin_body'], $booking );
-            $admin_result = SBM_Mailer::send( $s['admin_email'], $admin_subject, $admin_body );
+        if ( 'created' !== $event ) { return; }
+
+        // Un envío por destinatario: aísla los fallos y deja una línea de registro
+        // por cada uno, en vez de un único resultado agregado.
+        $admin_subject = SBM_Utils::render_template( $s['email_admin_subject'], $booking );
+        $admin_body = SBM_Utils::render_template( $s['email_admin_body'], $booking );
+        foreach ( SBM_Utils::admin_emails() as $recipient ) {
+            $admin_result = SBM_Mailer::send( $recipient, $admin_subject, $admin_body );
             SBM_Utils::log( $booking->id, 'email_admin', $event, $admin_result['ok'] ? 'sent' : 'failed', $admin_subject, SBM_Mailer::log_response( $admin_result ) );
         }
     }

@@ -119,6 +119,26 @@ class SBM_Utils {
         return $next;
     }
 
+    /**
+     * Acepta separación por comas, punto y coma o espacios porque las direcciones
+     * se suelen pegar desde otra parte. Descarta inválidas y repetidas.
+     *
+     * @return string[]
+     */
+    public static function email_list( $raw ) {
+        $out = array();
+        foreach ( (array) preg_split( '/[\s,;]+/', (string) $raw ) as $part ) {
+            $email = sanitize_email( $part );
+            if ( is_email( $email ) && ! in_array( $email, $out, true ) ) { $out[] = $email; }
+        }
+        return $out;
+    }
+
+    /** Direcciones que reciben el aviso de reserva nueva. */
+    public static function admin_emails() {
+        return self::email_list( self::settings()['admin_email'] );
+    }
+
     public static function table( $suffix ) {
         global $wpdb;
         return $wpdb->prefix . 'sbm_' . $suffix;

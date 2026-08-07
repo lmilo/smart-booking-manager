@@ -56,6 +56,7 @@ Smart Booking Manager permite configurar reservas sin editar código:
 * Nuevo diagnóstico de entregabilidad en Herramientas: remitente efectivo, transporte SMTP, SPF y DMARC.
 * Los servicios avisan cuántas sedes y profesionales activos aplican realmente, para que una sede nueva no quede fuera del formulario sin que se note.
 * Corrige la limpieza de la caché del formulario, que dejaba entradas acumuladas en la base de datos.
+* El aviso de reserva nueva admite varios destinatarios separados por comas, cada uno con su propio mensaje y su propia línea en el registro.
 
 = 1.3.2 =
 * Los servicios pueden asociarse a varias sedes mediante casillas independientes, sin usar Ctrl/Cmd.

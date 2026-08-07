@@ -51,10 +51,12 @@ class SBM_Mailer {
     public static function resolve_reply_to() {
         $s    = SBM_Utils::settings();
         $from = self::resolve_from();
-        foreach ( array( $s['reply_to_email'] ?? '', $from['configured'], $s['admin_email'] ) as $candidate ) {
+        foreach ( array( $s['reply_to_email'] ?? '', $from['configured'] ) as $candidate ) {
             if ( is_email( $candidate ) ) { return $candidate; }
         }
-        return '';
+        // Reply-To debe ser una sola dirección: se usa la primera de la lista.
+        $admins = SBM_Utils::admin_emails();
+        return $admins ? $admins[0] : '';
     }
 
     /**
@@ -239,6 +241,11 @@ class SBM_Mailer {
             'label'  => 'DKIM',
             'detail' => __( 'No se puede verificar desde WordPress porque depende del selector del proveedor de envío. Confírmalo en el panel de tu servicio SMTP.', 'smart-booking-manager' ),
         );
+
+        $recipients = SBM_Utils::admin_emails();
+        $checks[] = $recipients
+            ? array( 'level' => 'ok', 'label' => __( 'Avisos de reserva', 'smart-booking-manager' ), 'detail' => sprintf( _n( 'Se envía a %s.', 'Se envía a %s, un mensaje por destinatario.', count( $recipients ), 'smart-booking-manager' ), implode( ', ', $recipients ) ) )
+            : array( 'level' => 'error', 'label' => __( 'Avisos de reserva', 'smart-booking-manager' ), 'detail' => __( 'No hay ningún correo válido configurado: nadie recibirá el aviso de reserva nueva.', 'smart-booking-manager' ) );
 
         if ( empty( $s['email_enabled'] ) ) {
             $checks[] = array( 'level' => 'error', 'label' => __( 'Correos automáticos', 'smart-booking-manager' ), 'detail' => __( 'Están desactivados en la configuración: no se enviará ninguna notificación.', 'smart-booking-manager' ) );
