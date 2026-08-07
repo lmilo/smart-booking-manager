@@ -201,22 +201,23 @@ class SBM_Mailer {
             'detail' => $from['email'] . ( $from['rewritten'] && $from['configured'] ? sprintf( __( ' (reescrito desde %s por no pertenecer al dominio del sitio)', 'smart-booking-manager' ), $from['configured'] ) : '' ),
         );
 
+        $smtp  = self::smtp_active();
+        $label = __( 'Dominio del remitente', 'smart-booking-manager' );
         $configured_domain = self::domain_of( $s['sender_email'] );
-        if ( $configured_domain && $configured_domain !== $site ) {
-            $checks[] = array(
-                'level'  => empty( $s['sender_force_site_domain'] ) ? 'error' : 'warning',
-                'label'  => __( 'Dominio del remitente', 'smart-booking-manager' ),
-                'detail' => sprintf( __( 'El remitente configurado (%1$s) no pertenece a %2$s. Proveedores como Gmail rechazan por DMARC los correos enviados desde un servidor ajeno a ese dominio.', 'smart-booking-manager' ), $s['sender_email'], $site ),
-            );
+
+        if ( ! $configured_domain || $configured_domain === $site ) {
+            $checks[] = array( 'level' => 'ok', 'label' => $label, 'detail' => sprintf( __( 'El remitente pertenece a %s.', 'smart-booking-manager' ), $site ) );
+        } elseif ( ! empty( $s['sender_force_site_domain'] ) ) {
+            $checks[] = array( 'level' => 'warning', 'label' => $label, 'detail' => sprintf( __( 'El remitente configurado (%1$s) no pertenece a %2$s, así que se reescribe automáticamente antes de enviar. Configura un remitente del dominio del sitio para evitar la reescritura.', 'smart-booking-manager' ), $s['sender_email'], $site ) );
+        } elseif ( $smtp ) {
+            // Un SMTP autenticado para ese dominio (por ejemplo el de Gmail con esa
+            // misma cuenta) firma el mensaje y hace que la diferencia sea correcta.
+            $checks[] = array( 'level' => 'info', 'label' => $label, 'detail' => sprintf( __( 'El remitente (%1$s) no pertenece a %2$s y la reescritura está desactivada. Es correcto si tu SMTP está autorizado a enviar como esa dirección; si no lo está, los mensajes fallarán por DMARC.', 'smart-booking-manager' ), $s['sender_email'], $site ) );
         } else {
-            $checks[] = array(
-                'level'  => 'ok',
-                'label'  => __( 'Dominio del remitente', 'smart-booking-manager' ),
-                'detail' => sprintf( __( 'El remitente pertenece a %s.', 'smart-booking-manager' ), $site ),
-            );
+            $checks[] = array( 'level' => 'error', 'label' => $label, 'detail' => sprintf( __( 'El remitente (%1$s) no pertenece a %2$s, no hay SMTP y la reescritura está desactivada. Proveedores como Gmail rechazarán estos correos por DMARC.', 'smart-booking-manager' ), $s['sender_email'], $site ) );
         }
 
-        $checks[] = self::smtp_active()
+        $checks[] = $smtp
             ? array( 'level' => 'ok', 'label' => __( 'Transporte', 'smart-booking-manager' ), 'detail' => __( 'Hay un plugin o código que personaliza PHPMailer; probablemente SMTP autenticado.', 'smart-booking-manager' ) )
             : array( 'level' => 'error', 'label' => __( 'Transporte', 'smart-booking-manager' ), 'detail' => __( 'No se detectó SMTP. WordPress usará mail() de PHP, que envía sin autenticación desde el servidor web: es la causa más común de que los correos caigan en spam.', 'smart-booking-manager' ) );
 
