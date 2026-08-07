@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Smart Booking Manager
  * Description: Sistema universal de reservas para WordPress con servicios, profesionales, sedes, horarios, correo, WhatsApp, webhooks y gestión de citas.
- * Version: 1.3.2
+ * Version: 1.4.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Smart Booking Manager
@@ -12,7 +12,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'SBM_VERSION', '1.3.2' );
+define( 'SBM_VERSION', '1.4.0' );
 define( 'SBM_FILE', __FILE__ );
 define( 'SBM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SBM_URL', plugin_dir_url( __FILE__ ) );
@@ -21,6 +21,7 @@ require_once SBM_DIR . 'includes/class-sbm-utils.php';
 require_once SBM_DIR . 'includes/class-sbm-install.php';
 require_once SBM_DIR . 'includes/class-sbm-entities.php';
 require_once SBM_DIR . 'includes/class-sbm-availability.php';
+require_once SBM_DIR . 'includes/class-sbm-mailer.php';
 require_once SBM_DIR . 'includes/class-sbm-notifications.php';
 require_once SBM_DIR . 'includes/class-sbm-rest.php';
 require_once SBM_DIR . 'includes/class-sbm-shortcodes.php';

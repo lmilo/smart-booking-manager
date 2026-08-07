@@ -3,7 +3,7 @@ Contributors: lmilo
 Tags: booking, appointments, calendar, whatsapp, reservations
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,15 @@ Smart Booking Manager permite configurar reservas sin editar código:
 [smart_booking_button text="Reservar ahora" service="123"]
 
 == Changelog ==
+
+= 1.4.0 =
+* Todos los correos se envían por una única ruta centralizada, así que la prueba de correo comprueba exactamente lo mismo que reciben los clientes.
+* Los mensajes viajan como multipart: versión HTML con estructura completa y versión en texto plano, para reducir la clasificación como spam.
+* El nombre del remitente se entrecomilla correctamente; antes una coma en el nombre del negocio rompía el encabezado del mensaje.
+* Nueva opción para forzar que el remitente pertenezca al dominio del sitio, evitando los rechazos por DMARC.
+* Nuevo campo de correo para respuestas, que se envía como Reply-To.
+* El registro de notificaciones guarda el motivo real de un fallo de envío en lugar de un simple verdadero o falso.
+* Nuevo diagnóstico de entregabilidad en Herramientas: remitente efectivo, transporte SMTP, SPF y DMARC.
 
 = 1.3.2 =
 * Los servicios pueden asociarse a varias sedes mediante casillas independientes, sin usar Ctrl/Cmd.

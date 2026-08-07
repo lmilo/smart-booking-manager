@@ -60,17 +60,19 @@ class SBM_Notifications {
         if ( ! isset( $map[ $event ] ) ) { return; }
         $subject = SBM_Utils::render_template( $s[ $map[ $event ][0] ], $booking );
         $body = SBM_Utils::render_template( $s[ $map[ $event ][1] ], $booking );
-        $headers = array( 'Content-Type: text/html; charset=UTF-8' );
-        if ( $s['sender_email'] ) { $headers[] = 'From: ' . $s['sender_name'] . ' <' . $s['sender_email'] . '>'; }
-        $html = wpautop( make_clickable( esc_html( $body ) ) );
-        $ok = wp_mail( $booking->customer_email, $subject, $html, $headers );
-        SBM_Utils::log( $booking->id, 'email', $event, $ok ? 'sent' : 'failed', $subject, $ok ? 'wp_mail=true' : 'wp_mail=false' );
+
+        if ( is_email( $booking->customer_email ) ) {
+            $result = SBM_Mailer::send( $booking->customer_email, $subject, $body );
+            SBM_Utils::log( $booking->id, 'email', $event, $result['ok'] ? 'sent' : 'failed', $subject, SBM_Mailer::log_response( $result ) );
+        } else {
+            SBM_Utils::log( $booking->id, 'email', $event, 'skipped', $subject, 'Correo del cliente no válido: ' . $booking->customer_email );
+        }
 
         if ( 'created' === $event && is_email( $s['admin_email'] ) ) {
             $admin_subject = SBM_Utils::render_template( $s['email_admin_subject'], $booking );
-            $admin_body = wpautop( make_clickable( esc_html( SBM_Utils::render_template( $s['email_admin_body'], $booking ) ) ) );
-            $admin_ok = wp_mail( $s['admin_email'], $admin_subject, $admin_body, $headers );
-            SBM_Utils::log( $booking->id, 'email_admin', $event, $admin_ok ? 'sent' : 'failed', $admin_subject, $admin_ok ? 'wp_mail=true' : 'wp_mail=false' );
+            $admin_body = SBM_Utils::render_template( $s['email_admin_body'], $booking );
+            $admin_result = SBM_Mailer::send( $s['admin_email'], $admin_subject, $admin_body );
+            SBM_Utils::log( $booking->id, 'email_admin', $event, $admin_result['ok'] ? 'sent' : 'failed', $admin_subject, SBM_Mailer::log_response( $admin_result ) );
         }
     }
 
@@ -144,12 +146,9 @@ class SBM_Notifications {
         if ( ! $booking || empty( $s['email_enabled'] ) || ! is_email( $booking->customer_email ) ) { return false; }
         $subject = SBM_Utils::render_template( $s['email_recovery_subject'], $booking );
         $body = SBM_Utils::render_template( $s['email_recovery_body'], $booking );
-        $headers = array( 'Content-Type: text/html; charset=UTF-8' );
-        if ( $s['sender_email'] ) { $headers[] = 'From: ' . $s['sender_name'] . ' <' . $s['sender_email'] . '>'; }
-        $html = wpautop( make_clickable( esc_html( $body ) ) );
-        $ok = wp_mail( $booking->customer_email, $subject, $html, $headers );
-        SBM_Utils::log( $booking->id, 'email', 'recovery', $ok ? 'sent' : 'failed', $subject, $ok ? 'wp_mail=true' : 'wp_mail=false' );
-        return $ok;
+        $result = SBM_Mailer::send( $booking->customer_email, $subject, $body );
+        SBM_Utils::log( $booking->id, 'email', 'recovery', $result['ok'] ? 'sent' : 'failed', $subject, SBM_Mailer::log_response( $result ) );
+        return $result['ok'];
     }
 
     public static function process_reminders() {

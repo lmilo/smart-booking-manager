@@ -26,6 +26,8 @@ class SBM_Utils {
             'cancel_limit_hours'  => 4,
             'reschedule_limit_hours' => 4,
             'email_enabled'       => 1,
+            'sender_force_site_domain' => 1,
+            'reply_to_email'      => get_option( 'admin_email' ),
             'whatsapp_mode'       => 'manual',
             'whatsapp_number'     => '',
             'wa_phone_number_id'  => '',
