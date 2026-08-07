@@ -54,6 +54,8 @@ Smart Booking Manager permite configurar reservas sin editar código:
 * Nuevo campo de correo para respuestas, que se envía como Reply-To.
 * El registro de notificaciones guarda el motivo real de un fallo de envío en lugar de un simple verdadero o falso.
 * Nuevo diagnóstico de entregabilidad en Herramientas: remitente efectivo, transporte SMTP, SPF y DMARC.
+* Los servicios avisan cuántas sedes y profesionales activos aplican realmente, para que una sede nueva no quede fuera del formulario sin que se note.
+* Corrige la limpieza de la caché del formulario, que dejaba entradas acumuladas en la base de datos.
 
 = 1.3.2 =
 * Los servicios pueden asociarse a varias sedes mediante casillas independientes, sin usar Ctrl/Cmd.

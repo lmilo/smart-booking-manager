@@ -84,11 +84,32 @@ class SBM_Utils {
     }
 
     public static function bump_data_version() {
-        $next = self::data_version() + 1;
+        $previous = self::data_version();
+        $next = $previous + 1;
         update_option( 'sbm_data_version', $next, false );
         self::$data_version_cache = $next;
-        delete_transient( 'sbm_frontend_config_' . ( $next - 1 ) );
+        self::purge_config_cache( $previous );
         return $next;
+    }
+
+    /**
+     * La clave del caché del frontend combina versión y fecha, así que borrar solo
+     * 'sbm_frontend_config_<versión>' nunca acertaba. Subir la versión ya basta para
+     * que nadie vuelva a leer la entrada anterior, pero sin este barrido las claves
+     * de días previos quedaban acumulándose en wp_options.
+     */
+    private static function purge_config_cache( $version ) {
+        delete_transient( 'sbm_frontend_config_' . $version . '_' . ( new DateTimeImmutable( 'today', self::timezone() ) )->format( 'Ymd' ) );
+
+        // Con caché de objetos externa las claves no viven en la base de datos.
+        if ( wp_using_ext_object_cache() ) { return; }
+
+        global $wpdb;
+        $wpdb->query( $wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+            $wpdb->esc_like( '_transient_sbm_frontend_config_' ) . '%',
+            $wpdb->esc_like( '_transient_timeout_sbm_frontend_config_' ) . '%'
+        ) );
     }
 
     public static function bump_availability_version() {

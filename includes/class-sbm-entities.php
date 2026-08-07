@@ -73,8 +73,45 @@ class SBM_Entities {
             echo '<p class="sbm-relation-empty">' . esc_html__( 'No hay elementos activos disponibles.', 'smart-booking-manager' ) . '</p>';
         }
 
-        echo '<small>' . esc_html( $empty_help ) . '</small>';
+        self::coverage_hint( $items, $selected, $post_type, $empty_help );
         echo '</div>';
+    }
+
+    /**
+     * La regla «sin selección se permiten todas» es implícita: al crear una sede o un
+     * profesional nuevo desaparece en silencio de los servicios que ya tenían una
+     * selección concreta. El aviso hace visible ese efecto donde se decide.
+     */
+    private static function coverage_hint( $items, $selected, $post_type, $empty_help ) {
+        $total = count( $items );
+        if ( ! $total ) {
+            echo '<small>' . esc_html( $empty_help ) . '</small>';
+            return;
+        }
+
+        $marked = count( array_intersect( $selected, array_map( 'intval', wp_list_pluck( $items, 'ID' ) ) ) );
+        $noun   = 'sbm_location' === $post_type
+            ? __( 'sedes activas', 'smart-booking-manager' )
+            : __( 'profesionales activos', 'smart-booking-manager' );
+
+        // Las plantillas viajan en data-* para que el JS recalcule el aviso al marcar
+        // casillas o usar «Seleccionar todas» sin esperar a guardar.
+        $templates = array(
+            'none'    => sprintf( __( 'Sin selección: se permiten todas las %s (%%total%%). Las que crees más adelante también se incluirán.', 'smart-booking-manager' ), $noun ),
+            'partial' => sprintf( __( 'Aplican %%marked%% de %%total%% %s. Las que no estén marcadas no aparecen en el formulario de reserva.', 'smart-booking-manager' ), $noun ),
+            'all'     => sprintf( __( 'Aplican las %%total%% %s de hoy. Si creas una nueva, no se incluirá aquí hasta que la marques.', 'smart-booking-manager' ), $noun ),
+        );
+
+        $state = ! $marked ? 'none' : ( $marked < $total ? 'partial' : 'all' );
+
+        printf(
+            '<small class="sbm-relation-coverage%1$s" data-none="%2$s" data-partial="%3$s" data-all="%4$s">%5$s</small>',
+            'none' === $state ? '' : ' sbm-relation-coverage--warning',
+            esc_attr( $templates['none'] ),
+            esc_attr( $templates['partial'] ),
+            esc_attr( $templates['all'] ),
+            esc_html( str_replace( array( '%marked%', '%total%' ), array( $marked, $total ), $templates[ $state ] ) )
+        );
     }
 
     private static function meta_ids( $post_id, $key ) {

@@ -62,6 +62,26 @@ Los cambios anteriores cubren la parte del problema que depende del plugin. La e
 
 El diagnóstico de Herramientas indica cuáles de estos puntos faltan.
 
+## Sedes y profesionales que aplican a cada servicio
+
+Las cajas **Sedes permitidas** y **Profesionales permitidos** funcionan con una regla implícita: sin selección se permiten todos los elementos activos. El efecto secundario es que, al crear una sede nueva, esta desaparece en silencio de todos los servicios que ya tenían una selección concreta, sin ningún aviso.
+
+Ahora cada caja indica la cobertura real:
+
+| Situación | Aviso |
+|---|---|
+| Ninguna marcada | Se permiten todas, incluidas las que se creen después |
+| Algunas marcadas | Aplican N de M; las no marcadas no aparecen en el formulario |
+| Todas marcadas | Aplican las M de hoy; una nueva no se incluirá hasta marcarla |
+
+Los dos últimos casos se destacan en ámbar. El aviso se recalcula al instante al marcar casillas o usar **Seleccionar todas** y **Limpiar**, sin esperar a guardar.
+
+## Limpieza de la caché del formulario
+
+La clave del caché del formulario público combina la versión de datos con la fecha, pero la rutina de limpieza solo borraba `sbm_frontend_config_<versión>`, sin la fecha, de modo que nunca acertaba con ninguna entrada real.
+
+No afectaba a lo que veía el visitante, porque la versión forma parte de la clave y basta con subirla para que nadie vuelva a leer la entrada anterior. Sí dejaba entradas huérfanas acumulándose en `wp_options`. La limpieza ahora borra la clave correcta y barre los restos de días anteriores. Cuando hay caché de objetos externa el barrido se omite, porque esas claves no viven en la base de datos.
+
 ## Compatibilidad
 
 No hay cambios de esquema en la base de datos. Las plantillas de correo, las reservas y el resto de la configuración se conservan. Las dos opciones nuevas toman valores por defecto seguros al actualizar.
