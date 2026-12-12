@@ -362,7 +362,7 @@ class SBM_Availability {
     private static function overlapping_booking_count( $start, $end, array $bookings ) {
         $count = 0;
         foreach ( $bookings as $booking ) {
-            if ( $booking['start'] < $end && $booking['end'] > $start ) { $count++; }
+            if ( $booking['start'] < $end && $booking['end'] > $start ) { ++$count; }
         }
         return $count;
     }

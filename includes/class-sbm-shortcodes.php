@@ -15,6 +15,9 @@ class SBM_Shortcodes {
     }
 
     private static function enqueue( $include_config = false, $include_script = true ) {
+        // En temas de bloques el shortcode se renderiza antes de wp_enqueue_scripts: sin registrar aqui,
+        // wp_localize_script() falla en silencio y SBM_DATA no llega al navegador.
+        if ( ! wp_script_is( 'sbm-frontend', 'registered' ) ) { self::assets(); }
         $s = SBM_Utils::settings();
         wp_enqueue_style( 'sbm-frontend' );
         if ( ! $include_script ) { return; }

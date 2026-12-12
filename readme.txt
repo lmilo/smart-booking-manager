@@ -4,7 +4,7 @@ Tags: booking, appointments, calendar, whatsapp, reservations
 Requires at least: 6.4
 Requires PHP: 7.4
 Stable tag: 1.4.0
-License: GPLv2 or later
+License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Sistema universal de reservas para WordPress con servicios, profesionales, sedes, horarios, correo, WhatsApp Cloud API y webhooks.

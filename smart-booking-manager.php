@@ -5,7 +5,9 @@
  * Version: 1.4.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
- * Author: Smart Booking Manager
+ * Author: Camilo Rincon
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: smart-booking-manager
  * Domain Path: /languages
  */

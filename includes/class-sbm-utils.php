@@ -55,7 +55,7 @@ class SBM_Utils {
             'email_reminder_body' => "Hola {{customer_name}},\n\nTe recordamos tu cita de {{service}} el {{date}} a las {{time}}.\n\nGestiona tu reserva: {{manage_url}}",
             'email_recovery_subject' => 'Acceso a tu reserva: {{service}}',
             'email_recovery_body' => "Hola {{customer_name}},\n\nSolicitaste recuperar el acceso a tu reserva.\n\nServicio: {{service}}\nFecha: {{date}}\nHora: {{time}}\nEstado: {{status}}\n\nGestiona tu reserva: {{manage_url}}\n\nSi no realizaste esta solicitud, puedes ignorar este correo.",
-            'wa_message'          => "Hola {{customer_name}}. Tu reserva de {{service}} quedó registrada para el {{date}} a las {{time}}. Gestiona tu cita: {{manage_url}}",
+            'wa_message'          => 'Hola {{customer_name}}. Tu reserva de {{service}} quedó registrada para el {{date}} a las {{time}}. Gestiona tu cita: {{manage_url}}',
         );
         self::$settings_cache = wp_parse_args( get_option( 'sbm_settings', array() ), $defaults );
         return self::$settings_cache;

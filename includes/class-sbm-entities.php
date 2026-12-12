@@ -36,7 +36,7 @@ class SBM_Entities {
             if ( 'number' === $type ) {
                 $extra = ' min="0" step="' . ( 'sbm_price' === $name ? '0.01' : '1' ) . '"';
             }
-            echo '<input class="widefat" type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . $extra . '>';
+            echo '<input class="widefat" type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . $extra . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $extra son atributos literales construidos arriba.
         }
         if ( $help ) { echo '<small>' . esc_html( $help ) . '</small>'; }
         echo '</p>';
@@ -45,7 +45,7 @@ class SBM_Entities {
 
     private static function multi_select( $label, $name, $selected, $post_type, $empty_help ) {
         $selected = array_values( array_filter( array_map( 'absint', (array) $selected ) ) );
-        $items    = SBM_Entities::public_items( $post_type );
+        $items    = self::public_items( $post_type );
         $field_id = sanitize_html_class( 'sbm_relation_' . $name );
 
         echo '<div class="sbm-relation-field" id="' . esc_attr( $field_id ) . '">';
