@@ -1,0 +1,45 @@
+# Entorno local de desarrollo: WordPress + MariaDB.
+# La base de datos no publica ningun puerto al host; WordPress solo en 127.0.0.1:8150.
+# La contrasena por defecto es solo para este entorno efimero y local.
+name: sbm-dev
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${SBM_DEV_DB_PASSWORD:-sbm_dev_local}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+  wordpress:
+    image: wordpress:6-php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8150:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${SBM_DEV_DB_PASSWORD:-sbm_dev_local}
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp_data:/var/www/html
+      - ..:/var/www/html/wp-content/plugins/smart-booking-manager:ro
+volumes:
+  db_data:
+  wp_data:
+networks:
+  default:
+    # Subred fija: los rangos por defecto de Docker pueden estar agotados en equipos con muchos proyectos.
+    ipam:
+      config:
+        - subnet: 10.250.150.0/24
