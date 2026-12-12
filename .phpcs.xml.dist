@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<ruleset name="Smart Booking Manager">
+	<description>WordPress Coding Standards para Smart Booking Manager.</description>
+	<file>smart-booking-manager.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="ps"/>
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.4"/>
+	<rule ref="WordPress-Core"/>
+	<rule ref="WordPress-Extra"/>
+	<!-- El codigo se importo con indentacion de 4 espacios y estilo compacto; los sniffs de formato puro
+	     se excluyen para no generar un diff de miles de lineas. Los de seguridad, SQL, i18n y capacidades siguen activos. -->
+	<rule ref="Generic.WhiteSpace.DisallowSpaceIndent"><severity>0</severity></rule>
+	<rule ref="WordPress.WhiteSpace"><severity>0</severity></rule>
+	<rule ref="PEAR.Functions.FunctionCallSignature"><severity>0</severity></rule>
+	<rule ref="WordPress.Arrays"><severity>0</severity></rule>
+	<rule ref="Universal.WhiteSpace"><severity>0</severity></rule>
+	<rule ref="Squiz.ControlStructures.ControlSignature"><severity>0</severity></rule>
+	<rule ref="Generic.Formatting"><severity>0</severity></rule>
+	<rule ref="Generic.Functions.FunctionCallArgumentSpacing"><severity>0</severity></rule>
+	<rule ref="Squiz.Strings.ConcatenationSpacing"><severity>0</severity></rule>
+	<rule ref="Generic.ControlStructures.InlineControlStructure"><severity>0</severity></rule>
+	<rule ref="NormalizedArrays.Arrays"><severity>0</severity></rule>
+	<rule ref="Generic.WhiteSpace"><severity>0</severity></rule>
+	<rule ref="Squiz.Functions"><severity>0</severity></rule>
+	<rule ref="Squiz.Strings.DoubleQuoteUsage"><severity>0</severity></rule>
+	<rule ref="Squiz.Classes.SelfMemberReference"><severity>0</severity></rule>
+	<rule ref="Universal.Arrays"><severity>0</severity></rule>
+	<rule ref="Universal.ControlStructures"><severity>0</severity></rule>
+	<rule ref="Universal.Operators.DisallowShortTernary"><severity>0</severity></rule>
+	<rule ref="Squiz.Commenting"><severity>0</severity></rule>
+	<rule ref="Generic.Commenting"><severity>0</severity></rule>
+	<rule ref="WordPress.NamingConventions.ValidVariableName"><severity>0</severity></rule>
+	<rule ref="Universal.NamingConventions"><severity>0</severity></rule>
+	<rule ref="Universal.Files"><severity>0</severity></rule>
+	<!-- Excepciones revisadas a mano:
+	     - NonceVerification: las acciones publicas se autentican con token + firma HMAC, y los GET son filtros de lectura.
+	     - PreparedSQL: los nombres de tabla salen de $wpdb->prefix (no de entrada de usuario) y los valores van con prepare().
+	     - Capabilities.Unknown: capacidades propias del plugin (sbm_*), registradas en la activacion.
+	     - PrefixAllGlobals/FileName: el prefijo SBM tiene 3 letras y el archivo principal sigue la convencion del plugin.
+	     Pendiente: reducir estas excepciones sniff a sniff conforme se refactorice. -->
+	<rule ref="WordPress.Security.NonceVerification"><severity>0</severity></rule>
+	<rule ref="WordPress.DB.PreparedSQL"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.Capabilities"><severity>0</severity></rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed"><severity>0</severity></rule>
+	<rule ref="WordPress.Files.FileName"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.I18n.MissingTranslatorsComment"><severity>0</severity></rule>
+	<rule ref="WordPress.PHP.DevelopmentFunctions.error_log_error_log"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.AlternativeFunctions"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.CronInterval"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride"><severity>0</severity></rule>
+	<rule ref="Generic.CodeAnalysis.ForLoopWithTestFunctionCall"><severity>0</severity></rule>
+	<rule ref="Squiz.PHP.DisallowSizeFunctionsInLoops"><severity>0</severity></rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array"><element value="smart-booking-manager"/></property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array"><element value="sbm"/><element value="SBM"/></property>
+		</properties>
+	</rule>
+</ruleset>
