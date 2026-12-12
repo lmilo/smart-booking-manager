@@ -1,0 +1,6 @@
+# Runbook local de la skill napkin, no compartir
+.claude/napkin.md
+.playwright-mcp/
+vendor/
+.phpunit.result.cache
+.phpcs-cache
